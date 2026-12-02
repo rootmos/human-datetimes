@@ -100,6 +100,7 @@ def main(args):
     distro = args.distro
     if distro is None:
         distro = figure_out_distribution()
+    logger.debug("distro: %s", distro)
 
     logger.debug("manifest: %s", args.manifest)
     with open(args.manifest, "rb") as f:
