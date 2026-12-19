@@ -1,11 +1,12 @@
 import argparse
 import logging
 import os
+import re
 import sys
+from datetime import datetime
 from typing import Callable
 
-from . import env, package_version, utils, whoami
-from . import human_datetimes
+from . import env, human_datetimes, package_version, utils, whoami
 
 try:
     import argcomplete
@@ -60,13 +61,18 @@ def parse_args(build: Callable[[], argparse.ArgumentParser]) -> argparse.Namespa
 def main_parser():
     parser = ArgumentParser() # description="TODO"
 
-    parser.add_argument("human_string", metavar="HUMAN_DATETIME")
+    parser.add_argument("human_string", metavar="HUMAN_DATETIME", nargs="*")
 
     parser.add_argument("-n", "--now", type="datetime", help="resolve datetimes relative to NOW")
 
+    parser.add_argument("-d", "--date", action="store_true", help="only print the resolved date")
+
+    parser.add_argument("-f", "--filename-friendly", action="store_true", help="output strings that are suitable in filenames")
+    parser.add_argument("-z", "--utc", action="store_true", help="output to UTC datetimes")
+
     bias = parser.add_mutually_exclusive_group()
     bias.add_argument("-b", "--bias", metavar="BIAS", choices=["future", "past"], help="prefer datetimes from the future or the past")
-    bias.add_argument("-f", "--future", dest="bias", action="store_const", const="future")
+    bias.add_argument("-F", "--future", dest="bias", action="store_const", const="future")
     bias.add_argument("-p", "--past", dest="bias", action="store_const", const="past")
 
     return parser
@@ -75,9 +81,30 @@ def main():
     args = parse_args(main_parser)
     logger.debug("args: %s", args)
 
-    dt = human_datetimes.local(
-        human_string = args.human_string,
-        bias = args.bias,
-        now = args.now,
-    )
-    print(dt.isoformat(timespec="seconds"))
+    def o(x):
+        print(x)
+
+    def z(s):
+        if args.filename_friendly:
+            return re.sub(r"0000$", "Z", s)
+        return re.sub(r"\+00:00$", "Z", s)
+
+    def f(x):
+        if args.filename_friendly:
+            return utils.filename_friendly(x)
+        return x.isoformat()
+
+    parser = human_datetimes.local
+    if args.utc:
+        parser = human_datetimes.parse
+
+    for hs in args.human_string or [ "now" ]:
+        dt = parser(
+            human_string = hs,
+            bias = args.bias,
+            now = args.now,
+        )
+
+        dt = dt.replace(microsecond=0)
+
+        o(z(f(dt.date() if args.date else dt)))

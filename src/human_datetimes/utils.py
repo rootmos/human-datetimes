@@ -1,4 +1,5 @@
 import datetime
+import string
 import logging
 from typing import cast
 
@@ -45,3 +46,24 @@ def setup_logger(level, logger=None, name=None):
 
 def truncate(dt: datetime.datetime) -> datetime.datetime:
     return dt.replace(hour=0, minute=0, second=0, microsecond=0)
+
+def filename_friendly(raw: str | datetime.datetime | datetime.date) -> str:
+    def f(c: str) -> str:
+        match c:
+            case "-" | "_":
+                return c
+            case c if c in string.whitespace:
+                return "-"
+            case c if c in string.punctuation:
+                return ""
+            case c if c in string.ascii_letters:
+                return c
+            case c if c in string.digits:
+                return c
+            case _:
+                return ""
+    if isinstance(raw, datetime.date):
+        raw = raw.isoformat()
+    elif isinstance(raw, datetime.datetime):
+        raw = raw.isoformat(timespec="seconds")
+    return "".join(f(c) for c in raw)
