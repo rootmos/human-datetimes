@@ -99,6 +99,9 @@ if [ -n "$SETUP_GIT" ]; then
 fi
 
 if [ -n "$GITHUB_ENV" ]; then
-    echo "DEPS_DISTRO=$DISTRO" >> "$GITHUB_ENV"
-    echo "PATH=$HOME/.local/bin:$PATH" >> "$GITHUB_ENV"
+    (
+        echo "DEPS_DISTRO=$DISTRO"
+        echo "PATH=$HOME/.local/bin:$PATH"
+        echo "PIPX_BIN_DIR=$HOME/.local/bin"
+    ) >> "$GITHUB_ENV"
 fi
