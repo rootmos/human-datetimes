@@ -1,14 +1,14 @@
 [project]
 name = "human-datetimes"
-version = "0.1.8"
+version = "0.1.9"
 requires-python = ">=3.13,<4"
 dependencies = [
     "dateparser (>=1.4.3,<2)",
-    "python-dateutil (>=2.9.0,<4)",
+    "python-dateutil (>=4.0.0,<5)",
     "cron-converter (>=2.0.2,<3)",
     "holidays (>=0.106,<1)",
-    "pytz (==2026.5)",
-    "tzdata (==2026.5)",
+    "pytz (==2026.6)",
+    "tzdata (==2026.6)",
 ]
 
 [project.optional-dependencies]
